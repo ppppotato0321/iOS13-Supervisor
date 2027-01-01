@@ -1,0 +1,61 @@
+name: Build macOS App Release
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-release
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch Cowabunga Lite v2.1.2 vendor files
+        run: bash scripts/fetch_vendor.sh
+
+      - name: Run offline tests
+        run: bash tests/run_tests.sh
+
+      - name: Generate icon if missing
+        run: |
+          if [ ! -f assets/AppIcon.icns ]; then
+            bash scripts/make_icon.sh
+          fi
+
+      - name: Build universal app (x86_64 + arm64)
+        run: UNIVERSAL=1 bash build_app.sh
+
+      - name: Verify code signature
+        run: codesign --verify --deep --strict "iOS13监管模式.app"
+
+      - name: Package zip
+        run: |
+          set -euo pipefail
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "iOS13监管模式.app/Contents/Info.plist")
+          mkdir -p dist
+          ZIP="dist/iOS13-Supervisor-v${VERSION}-macOS-universal.zip"
+          ditto -c -k --sequesterRsrc --keepParent "iOS13监管模式.app" "$ZIP"
+          (cd dist && shasum -a 256 "$(basename "$ZIP")" > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+          ls -la dist
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.3.0
+          name: iOS13监管模式 v1.3.0
+          body_path: docs/release-notes-v1.3.0.md
+          files: |
+            dist/iOS13-Supervisor-v1.3.0-macOS-universal.zip
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
