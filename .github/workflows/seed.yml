@@ -30,7 +30,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -m "Import iOS13监管模式 v1.3.0 source (macOS universal build)"
-          git push
+          git push origin HEAD:main
 
       - name: Fetch Cowabunga Lite v2.1.2 vendor files
         run: bash scripts/fetch_vendor.sh
