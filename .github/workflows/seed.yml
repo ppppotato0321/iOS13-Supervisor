@@ -26,11 +26,21 @@ jobs:
 
       - name: Commit source into main
         run: |
+          set -uo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Import iOS13监管模式 v1.3.0 source (macOS universal build)"
-          git push origin HEAD:main
+          echo "::notice::staged files: $(git diff --cached --name-only | wc -l)"
+          if ! git commit -m "Import iOS13监管模式 v1.3.0 source (macOS universal build)" > /tmp/commit.log 2>&1; then
+            echo "::error::git commit failed"
+            sed 's/^/::error::/' /tmp/commit.log | head -20
+            exit 1
+          fi
+          if ! git push origin HEAD:main > /tmp/push.log 2>&1; then
+            echo "::error::git push failed"
+            sed 's/^/::error::/' /tmp/push.log | head -30
+            exit 1
+          fi
 
       - name: Fetch Cowabunga Lite v2.1.2 vendor files
         run: bash scripts/fetch_vendor.sh
