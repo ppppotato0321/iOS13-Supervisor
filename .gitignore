@@ -1,0 +1,15 @@
+# 构建产物
+build/
+iOS13监管模式.app/
+dist/
+.DS_Store
+
+# 二进制资源不在仓库中（README / 编译时按需生成）
+assets/AppIcon.icns
+assets/AppIcon.png
+assets/AppIcon_raw.png
+
+# Cowabunga Lite 转载二进制：由 scripts/fetch_vendor.sh 从官方 v2.1.2 发布包下载
+vendor/CowabungaLite/idevicebackup2
+vendor/CowabungaLite/ideviceinfo
+vendor/CowabungaLite/Frameworks/
